@@ -39,7 +39,7 @@ jobs:
           # Trang nằm tại https://<user>.github.io/Law/ nên mọi đường dẫn phải bắt đầu bằng /Law/
           BASE_PATH: /${{ github.event.repository.name }}/
       # Giọng đọc dựng sẵn (workflow tts.yml): có cache thì chép vào bản build, không có thì bỏ qua.
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: .tts-cache

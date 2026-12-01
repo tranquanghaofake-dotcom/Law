@@ -52,14 +52,14 @@ jobs:
       # Gom mọi câu app có thể đọc (kể cả câu sinh tự động) bằng chính code app → .tts-texts.json
       - run: npm run content && npm run tts:texts -w @luyen-luat/web
       - run: python3 -m unittest tools/tts/test_clone.py tools/tts/test_vi_norm.py tools/tts/test_ab.py
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         with:
           path: .tts-cache
           key: tts-${{ github.run_id }}
           restore-keys: tts-
       - id: plan
         run: python3 tools/tts/clone.py plan --texts .tts-texts.json --cache .tts-cache --shards "${{ inputs.shards || '200' }}" --limit "${{ inputs.limit || '0' }}" --sample "${{ inputs.sample || '0' }}" ${{ inputs.retry == 'true' && '--retry-flagged' || '' }} --out plan --github-output "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: plan
           path: |
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: tools/tts
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -90,7 +90,7 @@ jobs:
       - run: sudo apt-get install -y -qq ffmpeg
       - run: pip install -q -r tools/tts/requirements-clone.txt
       - run: python -m unittest tools/tts/test_clone.py
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface
           key: giongmodel-v3
@@ -107,12 +107,12 @@ jobs:
           WhisperModel('small', device='cpu', compute_type='int8')
           print('máy nghe:', clone.judge_dir())
           PY
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: plan
       - name: Sinh giọng phần ${{ matrix.shard }}
         run: python tools/tts/clone.py run --todo plan/shard-${{ matrix.shard }}.json --out out --deadline 320 ${{ inputs.retry == 'true' && '--retry --old plan/old' || '' }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: out-${{ matrix.shard }}
@@ -126,22 +126,22 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         with:
           path: .tts-cache
           key: tts-${{ github.run_id }}
           restore-keys: tts-
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           path: parts
       # Đổi kiểu giọng: bộ mới gom trong .tts-cache/next, chỉ thay bộ cũ (switched=true) khi đã phủ 99,5% số câu — web không rơi về giọng trình duyệt giữa chừng.
       - id: merge
         run: python3 tools/tts/clone.py merge --cache .tts-cache --texts parts/plan/.tts-texts.json --parts 'parts/out-*' --summary "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v5
+      - uses: actions/cache/save@v6
         with:
           path: .tts-cache
           key: tts-${{ github.run_id }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: bao-cao-giong-doc
           path: |
