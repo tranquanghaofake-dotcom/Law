@@ -40,7 +40,7 @@ jobs:
           assert not miss, f'thiếu {len(miss)} tệp mp3'
           print(f"giọng {m['voice']} · {m.get('style')} · {len(m['keys'])} câu")
           PY
-      - uses: actions/cache/save@v5
+      - uses: actions/cache/save@v6
         with:
           path: .tts-cache
           key: tts-${{ github.run_id }}
